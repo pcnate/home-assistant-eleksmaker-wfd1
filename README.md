@@ -6,6 +6,7 @@ Full stack for driving an [EleksWFD WFD1](https://eleksmaker.com/) LED display f
 
 ## Table of Contents
 
+- [The device](#the-device)
 - [What this provides](#what-this-provides)
 - [Architecture](#architecture)
 - [Setup](#setup)
@@ -24,6 +25,41 @@ Full stack for driving an [EleksWFD WFD1](https://eleksmaker.com/) LED display f
 - [npm scripts reference](#npm-scripts-reference)
 - [Development](#development)
 - [License](#license)
+
+## The device
+
+The WFD1 is a desktop status display about the size of a small soundbar: a black aluminum case with a smoked front panel. Behind the panel is not a pixel screen but 384 individually addressable LEDs, each sitting under a fixed, pre-shaped segment or icon. The firmware decides which of those segments are lit; the shapes and colors are part of the panel.
+
+![Illustration of the EleksWFD WFD1 front panel showing the day, logo, usage bars, matrix, bar charts and clock](docs/images/device.svg)
+
+Rough layout of the front panel:
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  MON TUE WED THU FRI SAT SUN                     status icons (12, 4 colors) │
+│                                                                              │
+│  E L E K S M A K E R        ┌───────────┐         ┌──────────────────────┐   │
+│                             │           │   ▮ ▮   │ upper text (14-seg)  │   │
+│  CPU ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ %  │   7 × 7   │   ▮ ▮   └──────────────────────┘   │
+│  GPU ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ %  │   matrix  │   ▮ ▮   ┌──────────────────────┐   │
+│  RAM ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ %  │           │   ▮ ▮   │ HH:MM:SS  (7-seg)    │   │
+│               weather       └───────────┘   ▮ ▮   └──────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Area | What it is | Driven by |
+|------|------------|-----------|
+| **Day of week** | `MON` … `SUN` labels, one lit at a time | The ESPHome clock (network time) |
+| **Status icons** | Twelve icons in four color groups: speaker, microphone, headset, record (red); settings, desktop, server (white); watch, hourglass, battery (orange); calendar, hotspot (green) | One HA binary sensor per icon |
+| **Logo** | The word `ELEKSMAKER` in orange, lit in 13 segments per row across 2 rows | `input_text.eleksmaker_logo`, plus the flicker rate |
+| **Usage bars** | `CPU`, `GPU` and `RAM` labels, each with a 20-LED horizontal bar (14 green, 4 orange, 2 red) and a `%` sign | Usage sensors pushed by the Windows monitor |
+| **Weather** | Sunny, cloudy and rain indicators | A numeric HA sensor (1 = sunny, 2 = cloudy, 3 = rain) |
+| **Matrix** | A framed 7×7 dot grid ringed by 12 extra LEDs, for animations | `input_text.eleksmaker_gif` |
+| **Bar charts** | Two 12-LED vertical bars (5 green, 4 orange, 3 red) | Two HA sensors of your choice |
+| **Upper text** | Six 14-segment characters; shows custom text or the date | `input_text.eleksmaker_upper` |
+| **Lower text** | Six 7-segment digits with colons; shows the clock or custom text | `input_text.eleksmaker_lower` |
+
+Inside, an ESP32 talks over I2C to a TM1680 LED driver (address `0x73`) and a DS3231 real-time clock (address `0x68`). The stock firmware is replaced by the ESPHome component in this repository.
 
 ## What this provides
 
