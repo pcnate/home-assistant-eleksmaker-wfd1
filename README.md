@@ -73,20 +73,24 @@ Inside, an ESP32 talks over I2C to a TM1680 LED driver (address `0x73`) and a DS
 
 ## Architecture
 
-```
-┌────────────────┐                        ┌──────────────────┐
-│ AIDA64 (WMI)   │─ eleks-monitor.exe ───▶│ Home Assistant   │
-└────────────────┘                        │                  │
-┌────────────────┐                        │  input_text.*    │◀── Lovelace card
-│ Lovelace card  │─── HA WebSocket API ──▶│  input_number.*  │
-└────────────────┘                        │  input_boolean.* │
-                                          │                  │
-                                          │  ESPHome API     │─── ESPHome device
-                                          └──────────────────┘           │
-                                                                          ▼
-                                                                  ┌──────────────┐
-                                                                  │ ESP32 + LEDs │
-                                                                  └──────────────┘
+```mermaid
+flowchart LR
+  aida["AIDA64 (WMI)"]
+  card["Lovelace card"]
+
+  subgraph ha["Home Assistant"]
+    states["sensor.*<br>(PC metrics)"]
+    helpers["input_text.*<br>input_number.*<br>input_boolean.*"]
+    api["ESPHome API"]
+  end
+
+  esp["ESP32 + LEDs<br>(ESPHome device)"]
+
+  aida -->|eleks-monitor.exe| states
+  card <-->|HA WebSocket API| helpers
+  states --> api
+  helpers --> api
+  api --> esp
 ```
 
 ---
