@@ -34,7 +34,7 @@ The WFD1 is a desktop status display about the size of a small soundbar: a black
 
 Rough layout of the front panel:
 
-```
+```text
 +----------------------------------------------------------------------+
 |  MON TUE WED THU FRI SAT SUN            status icons (12, 4 colors)  |
 |                                                                      |
