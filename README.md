@@ -30,7 +30,7 @@ Full stack for driving an [EleksWFD WFD1](https://eleksmaker.com/) LED display f
 
 The WFD1 is a desktop status display about the size of a small soundbar: a black aluminum case with a smoked front panel. Behind the panel is not a pixel screen but 384 individually addressable LEDs, each sitting under a fixed, pre-shaped segment or icon. The firmware decides which of those segments are lit; the shapes and colors are part of the panel.
 
-![Illustration of the EleksWFD WFD1 front panel showing the day, logo, usage bars, matrix, bar charts and clock](docs/images/device.svg)
+![Animated illustration of the EleksWFD WFD1 front panel showing the day, logo, usage bars, matrix, bar charts and clock](docs/images/device.gif)
 
 Rough layout of the front panel:
 
