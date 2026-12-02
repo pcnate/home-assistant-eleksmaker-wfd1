@@ -30,6 +30,20 @@ namespace elekswfd {
 
 static const char *TAG = "EleksWFD";
 
+/**
+ * Assigns a C string to an API message string field.
+ *
+ * ESPHome 2026.11 changed these fields from StringRef to ProgmemStringRef,
+ * which only converts explicitly. Constructing the field's own type from a
+ * StringRef compiles against both the old and the new API.
+ *
+ * @param field - The message field to assign
+ * @param value - Null terminated string that outlives the send call
+ */
+template<typename T> static inline void set_api_str( T &field, const char *value ) {
+  field = T( StringRef( value ) );
+}
+
 // Hardcoded boot animation — plays from setup() until HA sends its first
 // state for input_text.eleksmaker_gif (even if blank). Captured from HA via
 // `npm run show:gif`; replace with any encoded animation string to change it.
@@ -450,14 +464,14 @@ void EleksWFD::animate() {
             static char global_value_buf[ 8 ];
             snprintf( global_value_buf, sizeof( global_value_buf ), "%d", gif_global_remaining_ );
             api::HomeassistantActionRequest dec_req;
-            dec_req.service = StringRef( "input_number.set_value" );
+            set_api_str( dec_req.service, "input_number.set_value" );
             dec_req.data.init( 2 );
             auto &k1 = dec_req.data.emplace_back();
-            k1.key = StringRef( "entity_id" );
-            k1.value = StringRef( "input_number.eleksmaker_gif_play_count" );
+            set_api_str( k1.key, "entity_id" );
+            set_api_str( k1.value, "input_number.eleksmaker_gif_play_count" );
             auto &k2 = dec_req.data.emplace_back();
-            k2.key = StringRef( "value" );
-            k2.value = StringRef( global_value_buf );
+            set_api_str( k2.key, "value" );
+            set_api_str( k2.value, global_value_buf );
             api::global_api_server->send_homeassistant_action( dec_req );
           }
 #endif
@@ -472,14 +486,14 @@ void EleksWFD::animate() {
         // clear the GIF entity so re-pushing the same value re-triggers
         if ( api::global_api_server != nullptr ) {
           api::HomeassistantActionRequest clear_req;
-          clear_req.service = StringRef( "input_text.set_value" );
+          set_api_str( clear_req.service, "input_text.set_value" );
           clear_req.data.init( 2 );
           auto &k1 = clear_req.data.emplace_back();
-          k1.key = StringRef( "entity_id" );
-          k1.value = StringRef( "input_text.eleksmaker_gif" );
+          set_api_str( k1.key, "entity_id" );
+          set_api_str( k1.value, "input_text.eleksmaker_gif" );
           auto &k2 = clear_req.data.emplace_back();
-          k2.key = StringRef( "value" );
-          k2.value = StringRef( "" );
+          set_api_str( k2.key, "value" );
+          set_api_str( k2.value, "" );
           api::global_api_server->send_homeassistant_action( clear_req );
         }
 #endif
