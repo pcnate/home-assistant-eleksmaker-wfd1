@@ -1,3 +1,10 @@
+## [1.0.1-rc.1](https://github.com/pcnate/home-assistant-eleksmaker-wfd1/compare/v1.0.0...v1.0.1-rc.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **elekswfd:** build against ESPHome 2026.11 API strings ([139229d](https://github.com/pcnate/home-assistant-eleksmaker-wfd1/commit/139229d5a288943190d870a286c7794d90139f5e))
+
 # 1.0.0 (2026-04-21)
 
 
