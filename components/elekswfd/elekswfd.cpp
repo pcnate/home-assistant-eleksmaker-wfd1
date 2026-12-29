@@ -6,7 +6,7 @@
 #include "14_seg.cpp"
 #include "sys/time.h"
 #include "esphome/components/time/real_time_clock.h"
-#include "driver/adc.h"
+#include "esp_adc/adc_oneshot.h"
 #include "driver/gpio.h"
 #include "esp_timer.h"
 #include "esphome/components/time/real_time_clock.h"
@@ -329,10 +329,26 @@ void EleksWFD::initializeButtons() {
   gpio_set_direction(this->c_key_pin_, GPIO_MODE_INPUT);
 }
 
+// one-shot ADC handle for the microphone (GPIO32 = ADC1 channel 4).
+// The legacy driver/adc.h API was removed in ESP-IDF 6 (ESPHome 2026.12).
+static adc_oneshot_unit_handle_t mic_adc_handle = nullptr;
+
 void EleksWFD::initializeMicrophone() {
   // initialize the microphone ADC sensor
-  adc1_config_width(ADC_WIDTH_BIT_12);
-  adc1_config_channel_atten(ADC1_CHANNEL_4, ADC_ATTEN_DB_12);
+  adc_oneshot_unit_init_cfg_t unit_cfg = {};
+  unit_cfg.unit_id = ADC_UNIT_1;
+  if ( adc_oneshot_new_unit( &unit_cfg, &mic_adc_handle ) != ESP_OK ) {
+    ESP_LOGE( TAG, "Failed to create microphone ADC unit" );
+    mic_adc_handle = nullptr;
+    return;
+  }
+
+  adc_oneshot_chan_cfg_t chan_cfg = {};
+  chan_cfg.bitwidth = ADC_BITWIDTH_12;
+  chan_cfg.atten = ADC_ATTEN_DB_12;
+  if ( adc_oneshot_config_channel( mic_adc_handle, ADC_CHANNEL_4, &chan_cfg ) != ESP_OK ) {
+    ESP_LOGE( TAG, "Failed to configure microphone ADC channel" );
+  }
 }
 
 void EleksWFD::readMicrophone() {
@@ -348,7 +364,14 @@ void EleksWFD::readMicrophone() {
   // ESP_LOGD(TAG, "Flashing display element %d (%d) and resetting %d (%d)", this->counter, this->display_elements[ this->counter ], lastIndex, this->display_elements[ lastIndex ] );
 
   // read the value of the microphone pin
-  int raw_value = adc1_get_raw( ADC1_CHANNEL_4 );
+  if ( mic_adc_handle == nullptr ) {
+    return;
+  }
+
+  int raw_value = 0;
+  if ( adc_oneshot_read( mic_adc_handle, ADC_CHANNEL_4, &raw_value ) != ESP_OK ) {
+    return;
+  }
   
   // convert the raw value to a range of 0-100 not using map
   int value = (raw_value * 100) / 4095;
