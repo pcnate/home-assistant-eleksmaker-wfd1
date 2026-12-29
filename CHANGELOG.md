@@ -1,3 +1,10 @@
+## [1.0.1-rc.2](https://github.com/pcnate/home-assistant-eleksmaker-wfd1/compare/v1.0.1-rc.1...v1.0.1-rc.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **esphome:** port microphone ADC to adc_oneshot for ESP-IDF 6 ([5507aca](https://github.com/pcnate/home-assistant-eleksmaker-wfd1/commit/5507acae826ff0c7e52e96c80e171d5f1757dc6d))
+
 ## [1.0.1-rc.1](https://github.com/pcnate/home-assistant-eleksmaker-wfd1/compare/v1.0.0...v1.0.1-rc.1) (2026-12-04)
 
 
